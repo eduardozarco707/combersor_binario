@@ -2,17 +2,21 @@ from flask import Flask, request, render_template_string
 
 app = Flask(__name__)
 
-# DISEÑO ACTUALIZADO: Lógica limpia para números y letras
+# DISEÑO ACTUALIZADO: Adaptable para PC y Celulares (Responsive)
 DISEÑO_WEB = """
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Conversor Binario B/N</title>
     
-    <link rel="icon" type="image/jpg" href="/static/favicon.jpg">
+    <link rel="icon" type="image/png" href="/static/favicon.png">
     
     <style>
+        /* ========================================================= */
+        /* ESTILOS GENERALES (LAPTOP / ESCRITORIO)                   */
+        /* ========================================================= */
         body { 
             font-family: 'Courier New', Courier, monospace; 
             background-image: url('/static/fondo.jpg'); 
@@ -31,6 +35,7 @@ DISEÑO_WEB = """
             padding: 30px; 
             border: 4px solid #000000; 
             box-shadow: 10px 10px 0px #000000; 
+            box-sizing: border-box; /* Evita que el contenedor desborde en móviles */
         }
         .autor {
             text-align: center;
@@ -50,15 +55,54 @@ DISEÑO_WEB = """
         h1 { text-align: center; text-transform: uppercase; border-bottom: 4px solid #000000; padding-bottom: 15px; letter-spacing: 2px; margin-top: 0;}
         p.info { text-align: center; font-weight: bold; font-size: 16px; }
         form { display: flex; flex-direction: column; gap: 15px; margin-top: 30px; }
-        input[type="text"] { padding: 15px; font-size: 18px; border: 2px solid #000000; background: #ffffff; color: #000000; outline: none; font-family: 'Courier New', monospace; font-weight: bold; }
+        input[type="text"] { padding: 15px; font-size: 18px; border: 2px solid #000000; background: #ffffff; color: #000000; outline: none; font-family: 'Courier New', monospace; font-weight: bold; width: 100%; box-sizing: border-box;}
         input[type="text"]:focus { background: #e0e0e0; }
-        button { padding: 15px; font-size: 18px; font-weight: bold; background: #000000; color: #ffffff; border: 2px solid #000000; cursor: pointer; text-transform: uppercase; font-family: 'Courier New', monospace; transition: 0.2s; }
+        button { padding: 15px; font-size: 18px; font-weight: bold; background: #000000; color: #ffffff; border: 2px solid #000000; cursor: pointer; text-transform: uppercase; font-family: 'Courier New', monospace; transition: 0.2s; width: 100%; box-sizing: border-box;}
         button:hover { background: #ffffff; color: #000000; }
         .resultados { margin-top: 30px; padding: 20px; border: 2px dashed #000000; }
         .bloque-codigo { background: #000000; color: #ffffff; padding: 15px; border-radius: 0px; word-wrap: break-word; letter-spacing: 1px; font-size: 16px; margin-bottom: 15px; font-weight: bold; }
         h3 { text-transform: uppercase; border-bottom: 2px solid #000000; padding-bottom: 5px; margin-top: 0; }
         hr { border: 1px solid #000000; margin: 20px 0; }
         .etiqueta { font-weight: bold; font-size: 14px; text-transform: uppercase; margin-bottom: 5px; display: block; }
+
+        /* ========================================================= */
+        /* ESTILOS PARA CELULARES Y PANTALLAS PEQUEÑAS (RESPONSIVE) */
+        /* ========================================================= */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px; /* Reducimos el espacio a los lados en celular */
+            }
+            .contenedor {
+                padding: 15px;
+                border: 3px solid #000000;
+                box-shadow: 5px 5px 0px #000000; /* Sombra más corta para que no corte la pantalla */
+            }
+            h1 {
+                font-size: 20px; /* Título un poco más pequeño */
+                letter-spacing: 1px;
+            }
+            p.info {
+                font-size: 14px;
+            }
+            input[type="text"], button {
+                font-size: 16px;
+                padding: 12px;
+            }
+            .bloque-codigo {
+                font-size: 14px; /* Letra un poco más chica para que entren los números largos */
+                padding: 10px;
+                letter-spacing: 0px;
+            }
+            .logo {
+                max-width: 120px;
+            }
+            .autor {
+                font-size: 12px;
+            }
+            .resultados {
+                padding: 15px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -155,7 +199,6 @@ def inicio():
                                           numero_total=num_total)
         else:
             caracteres = list(entrada)
-            # Solo preparamos los formatos matemáticos (el formato 8-bits fue eliminado)
             math_sep = " ".join([bin(ord(c))[2:] for c in caracteres])
             math_junto = "".join([bin(ord(c))[2:] for c in caracteres])
             
